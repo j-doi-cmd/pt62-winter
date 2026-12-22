@@ -1,0 +1,80 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>第62回 理学療法士国家試験対策</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#17324a;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}header{background:#fff;border-bottom:1px solid #dde6ec}nav,main{max-width:828px;margin:auto;padding:0 22px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{height:68px;font-weight:700}i{display:inline-block;background:#136f70;color:white;border-radius:9px;font:800 17px/36px Arial;text-align:center;width:36px;margin-right:10px}main{padding-top:28px;padding-bottom:50px}.hero{background:#12364f;color:#fff;border-radius:18px;padding:30px;position:relative;overflow:hidden}svg{position:absolute;bottom:0;right:0;width:44%}.hero>*:not(svg){position:relative}small,.sub{font-size:13px;color:#566e80}.hero small{color:#a3e1d6;letter-spacing:2px;font-weight:bold}h1{font-size:clamp(21px,4vw,29px);margin:6px 0 14px;line-height:1.5}h2{font-size:19px;margin:0}strong{font:600 25px/1.4 ui-monospace,monospace;letter-spacing:1px}button,a,input{font:inherit;border-radius:9px;padding:10px 17px;border:0}button,a{cursor:pointer;background:#096e6b;color:white;font-weight:600;text-decoration:none;display:inline-block;font-size:14px}button:hover,a:hover{filter:brightness(.92)}.quiet{background:#eaf2f4;color:#214459;padding:7px 12px;font-size:13px}article,form{background:white;border:1px solid #dae4eb;border-radius:14px;padding:22px;margin:12px 0 18px}form{max-width:470px;margin:28px auto}input{width:100%;border:1px solid #b6c6ce;margin:10px 0 16px;font-size:16px}form button{width:100%}p{margin:10px 0 15px;white-space:pre-line;overflow-wrap:anywhere}aside{margin:18px 0;background:#e2f2ef;padding:14px 19px;border-radius:11px;color:#145953}aside p{margin:3px 0}summary{font-size:17px;font-weight:bold;cursor:pointer;padding:13px 0}details{border-bottom:1px solid #dbe5ec}summary small{float:right;font-weight:400}.tag{font-size:12px;background:#def3ed;color:#056353;border-radius:20px;padding:4px 11px;font-weight:bold}.wait{background:#fff0d8;color:#884b00}section{border-left:3px solid #a7d7ce;margin:19px 0 0 6px;padding:4px 0 4px 16px}section button{background:#234761}.error{color:#a13d1c}footer{font-size:12px;color:#597080;text-align:center;padding:26px 0}#banner{background:#ffefcb;text-align:center;padding:7px;font-size:13px}dialog{border:none;border-radius:16px;width:min(94%,900px);padding:16px}dialog::backdrop{background:#10283eb0}iframe{width:100%;height:68vh;border:0;margin-top:12px}a{margin-right:6px}.clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}.clock span{background:#102f44aa;border-radius:6px;padding:2px 6px}
+@media(max-width:570px){main{padding:16px 14px}nav{padding:0 14px;font-size:14px}article,.hero{padding:18px}svg{opacity:.36;width:65%}.clock{gap:4px}strong{font-size:21px}.hero small{font-size:12px}h1{max-width:250px}summary{font-size:16px}button,a{font-size:13px;padding:10px 12px}}
+</style>
+<div id="banner" hidden>体験版　架空の配信日・見本PDFを使用</div>
+<header><nav><div><i>PT</i>冬季集中学習</div><button id="out" class="quiet" hidden style="display:none">ログアウト</button></nav></header>
+<main><div class="hero">
+<svg viewBox="0 0 340 160" aria-hidden="true"><circle cx="248" cy="66" r="42" fill="#ffd394"/><path fill="#2c6074" d="M0 160L143 32 260 160"/><path fill="#c9e6e5" d="M102 69L143 32 186 79 146 61 133 76 129 62"/><path fill="#298583" d="M87 160L212 80 272 117 340 50V160"/><path fill="#125562" d="M110 160L240 122 269 131 340 89V160"/></svg>
+<small>既卒生専用　 /　 冬季集中講座</small><h1>第62回 理学療法士国家試験対策</h1><div class="clock" id="clock">問題・解答 配信ページ</div></div>
+<form id="login"><h2>ログイン</h2><p class="sub" id="hint">学校から案内された共通IDとパスワードを入力してください。</p><label>共通ID<input id="uid" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>共通パスワード<input id="pw" type="password" required autocomplete="current-password"></label><button>ログイン</button><div class="error" role="alert" id="err"></div></form>
+<div id="board" hidden><aside id="news" hidden></aside><div class="row" style="margin:20px 0 8px"><h2>配信一覧</h2><button class="quiet" id="reload">↻ 更新</button></div><div id="status" role="status" class="sub"></div><div id="list"></div></div>
+<footer>配信時刻は日本時間です。教材の転載・再配布はご遠慮ください。</footer></main>
+<dialog id="viewer"><div class="row"><div><a id="open" target="_blank" rel="noopener">別画面で開く</a><a id="save">保存</a></div><button class="quiet" id="close">閉じる</button></div><iframe title="PDFプレビュー"></iframe></dialog>
+<script>
+const demo=/*embed*/null,$=s=>document.getElementById(s),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder()
+let key,rev,data,url,busy=false,salt,offset=0
+if(demo){$('banner').hidden=false;$('hint').textContent='体験版はそのままログインできます。';$('pw').value='demo-winter-pt-2026-only'}
+const now=()=>Date.now()+offset
+function el(parent,tag,text,cls){let n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;parent.append(n);return n}
+async function get(path,json=false){let r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error();return json?r.json():new Uint8Array(await r.arrayBuffer())}
+async function decrypt(b,label){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode(label)},key,b.slice(12))}
+async function refresh(){
+ if(busy)return;busy=true
+ try{
+ let feed=demo?demo.feed:await get('feed.json',true)
+ if(!key||salt!==feed.salt){
+ const base=await crypto.subtle.importKey('raw',enc.encode($('uid').value.trim()+'\n'+$('pw').value),'PBKDF2',false,['deriveKey'])
+ key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(feed.salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);salt=feed.salt
+ }
+ if(feed.rev!==rev){
+ data=JSON.parse(new TextDecoder().decode(await decrypt(bytes(feed.box),'feed')))
+ if(demo)offset=Date.parse(data.upcoming[0])-4200000-Date.now()
+ render();rev=feed.rev;$('pw').value='';$('login').hidden=true;$('out').hidden=false;$('out').style.display='';$('board').hidden=false
+ }
+ $('status').textContent=demo?'見本データ　12月25日 14:30 時点':'最終確認 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+'　毎分自動更新'
+ }catch(e){if(!rev){key=null;$('err').textContent='ログインできません。ID、パスワードと通信状態をご確認ください。'}else $('status').textContent='更新できません。再ログインまたは再読み込みしてください。'}
+ finally{busy=false}
+}
+function pdf(parent,f,label){
+ const b=el(parent,'button',label+'を開く  ↗　PDF')
+ b.onclick=async()=>{b.disabled=true
+ try{const buf=await decrypt(demo?bytes(demo.inline[f]):await get(f),f)
+ url=URL.createObjectURL(new Blob([buf],{type:'application/pdf'}))
+ $('save').download=label+'.pdf';$('save').href=$('open').href=document.querySelector('iframe').src=url;$('viewer').showModal()
+ }catch{alert('PDFを取得できません。少し待ってから更新してください。')}finally{b.disabled=false}}
+}
+$('close').onclick=()=>$('viewer').close()
+$('viewer').onclose=()=>{document.querySelector('iframe').src='about:blank';URL.revokeObjectURL(url)}
+function date(s){return new Date(s).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short'})}
+function render(){
+ const list=$('list'),expanded=[...list.querySelectorAll('details[open]')].map(n=>n.dataset.d)
+ list.replaceChildren();$('news').replaceChildren();$('news').hidden=!data.news.length
+ if(data.news.length)el($('news'),'b','お知らせ')
+ for(let [d,m] of data.news)el($('news'),'p',date(d)+'　'+m)
+ const days=new Map()
+ for(let p of data.posts){
+ const d=p.q.slice(0,10)
+ if(!days.has(d)){let box=el(list,'details');box.dataset.d=d;box.open=!days.size||expanded.includes(d);days.set(d,box)
+ let head=el(box,'summary',date(p.q));el(head,'small',data.posts.filter(i=>i.q.startsWith(d)).length+' 件')}
+ let card=el(days.get(d),'article'),row=el(card,'div','','row')
+ el(row,'h2',p.title);el(row,'span',p.answer?'解答公開済み':'解答待ち',p.answer?'tag':'tag wait')
+ el(card,'small',p.q.slice(11,16)+' 配信');el(card,'p',p.msg);pdf(card,p.question,'問題')
+ let reply=el(card,'section');el(reply,'b','↳ 解答・解説　');el(reply,'small',p.a.slice(11,16)+(p.answer?' 配信':' 公開予定'))
+ if(p.answer){el(reply,'p',p.note);pdf(reply,p.answer,'解答')}
+ }
+ if(!days.size)el(list,'article','現在、配信済みの課題はありません。')
+ tick()
+}
+function tick(){if(!data)return
+ let c=$('clock'),n=data.upcoming;c.replaceChildren()
+ if(!n){c.textContent='配信済みの課題はいつでも復習できます';return}
+ let t=Math.ceil((Date.parse(n[0])-now())/1000)
+ el(c,'span','次の'+n[1]+'　'+date(n[0])+' '+n[0].slice(11,16))
+ el(c,'strong',t<=0?'配信待ち':[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'))
+}
+$('login').onsubmit=e=>{e.preventDefault();refresh()};$('reload').onclick=refresh;$('out').onclick=()=>location.reload()
+setInterval(tick,1000);setInterval(()=>{if(rev&&!demo)refresh()},60000)
+document.addEventListener('visibilitychange',()=>{if(rev&&!document.hidden&&!demo)refresh()})
+</script></html>
