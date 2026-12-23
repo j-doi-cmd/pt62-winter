@@ -10,12 +10,12 @@
 <small>既卒生専用　 /　 冬季集中講座</small><h1>第62回 理学療法士国家試験対策</h1><div class="clock" id="clock">問題・解答 配信ページ</div></div>
 <form id="login"><h2>ログイン</h2><p class="sub" id="hint">学校から案内された共通IDとパスワードを入力してください。</p><label>共通ID<input id="uid" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>共通パスワード<input id="pw" type="password" required autocomplete="current-password"></label><button>ログイン</button><div class="error" role="alert" id="err"></div></form>
 <div id="board" hidden><aside id="news" hidden></aside><div class="row" style="margin:20px 0 8px"><h2>配信一覧</h2><button class="quiet" id="reload">↻ 更新</button></div><div id="status" role="status" class="sub"></div><div id="list"></div></div>
-<footer>配信時刻は日本時間です。教材の転載・再配布はご遠慮ください。</footer></main>
+<footer>日本時間で表示します。端末の日時は自動設定にしてください。教材の転載・再配布はご遠慮ください。</footer></main>
 <dialog id="viewer"><div class="row"><div><a id="open" target="_blank" rel="noopener">別画面で開く</a><a id="save">保存</a></div><button class="quiet" id="close">閉じる</button></div><iframe title="PDFプレビュー"></iframe></dialog>
 <script>
 const demo=/*embed*/null,$=s=>document.getElementById(s),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder()
-let key,rev,data,url,busy=false,salt,offset=0
-if(demo){$('banner').hidden=false;$('hint').textContent='体験版はそのままログインできます。';$('pw').value='demo-winter-pt-2026-only'}
+let plan,boundary,lastTime,key,rev,data,url,busy=false,salt,offset=0
+if(demo){$('uid').value='tcmnptkokushi';$('banner').hidden=false;$('hint').textContent='体験版はそのままログインできます。';$('pw').value='demo-winter-pt-2026-only'}
 const now=()=>Date.now()+offset
 function el(parent,tag,text,cls){let n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;parent.append(n);return n}
 async function get(path,json=false){let r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error();return json?r.json():new Uint8Array(await r.arrayBuffer())}
@@ -29,11 +29,12 @@ async function refresh(){
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(feed.salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);salt=feed.salt
  }
  if(feed.rev!==rev){
- data=JSON.parse(new TextDecoder().decode(await decrypt(bytes(feed.box),'feed')))
- if(demo)offset=Date.parse(data.upcoming[0])-4200000-Date.now()
- render();rev=feed.rev;$('pw').value='';$('login').hidden=true;$('out').hidden=false;$('out').style.display='';$('board').hidden=false
+ const payload=JSON.parse(new TextDecoder().decode(await decrypt(bytes(feed.box),'feed')))
+ plan=payload.plan || payload
+ if(demo&&plan.posts.length)offset=Date.parse(plan.posts[0].a)-4200000-Date.now()
+ tick(true);rev=feed.rev;$('pw').value='';$('login').hidden=true;$('out').hidden=false;$('out').style.display='';$('board').hidden=false
  }
- $('status').textContent=demo?'見本データ　12月25日 14:30 時点':'最終確認 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+'　毎分自動更新'
+ $('status').textContent=demo?'見本データ　12月25日 14:30 時点':'最終確認 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+'　予定表は毎分更新'
  }catch(e){if(!rev){key=null;$('err').textContent='ログインできません。ID、パスワードと通信状態をご確認ください。'}else $('status').textContent='更新できません。再ログインまたは再読み込みしてください。'}
  finally{busy=false}
 }
@@ -48,6 +49,23 @@ function pdf(parent,f,label){
 $('close').onclick=()=>$('viewer').close()
 $('viewer').onclose=()=>{document.querySelector('iframe').src='about:blank';URL.revokeObjectURL(url)}
 function date(s){return new Date(s).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short'})}
+function visibleAt(schedule,ms){
+ const posts=[],news=[],events=[]
+ for(const p of schedule.posts){
+  if(ms<Date.parse(p.q)){events.push([p.q,'問題']);continue}
+  if(ms<Date.parse(p.a)){
+   events.push([p.a,'解答'])
+   const {answer,note,...question}=p
+   posts.push(question)
+  }else posts.push(p)
+ }
+ for(const n of schedule.news){
+  if(ms<Date.parse(n[0]))events.push([n[0],'お知らせ'])
+  else news.push(n)
+ }
+ events.sort((x,y)=>Date.parse(x[0])-Date.parse(y[0]))
+ return {posts,news,upcoming:events[0]||null}
+}
 function render(){
  const list=$('list'),expanded=[...list.querySelectorAll('details[open]')].map(n=>n.dataset.d)
  list.replaceChildren();$('news').replaceChildren();$('news').hidden=!data.news.length
@@ -65,16 +83,26 @@ function render(){
  if(p.answer){el(reply,'p',p.note);pdf(reply,p.answer,'解答')}
  }
  if(!days.size)el(list,'article','現在、配信済みの課題はありません。')
- tick()
 }
-function tick(){if(!data)return
+function tick(force=false){
+ if(!plan)return
+ const ms=now()
+ if(force===true || !data || ms>=boundary || ms<lastTime){
+  data=visibleAt(plan,ms)
+  boundary=data.upcoming?Date.parse(data.upcoming[0]):Infinity
+  render()
+ }
+ lastTime=ms
  let c=$('clock'),n=data.upcoming;c.replaceChildren()
  if(!n){c.textContent='配信済みの課題はいつでも復習できます';return}
- let t=Math.ceil((Date.parse(n[0])-now())/1000)
+ let t=Math.ceil((Date.parse(n[0])-ms)/1000)
  el(c,'span','次の'+n[1]+'　'+date(n[0])+' '+n[0].slice(11,16))
- el(c,'strong',t<=0?'配信待ち':[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'))
+ el(c,'strong',[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'))
 }
 $('login').onsubmit=e=>{e.preventDefault();refresh()};$('reload').onclick=refresh;$('out').onclick=()=>location.reload()
 setInterval(tick,1000);setInterval(()=>{if(rev&&!demo)refresh()},60000)
-document.addEventListener('visibilitychange',()=>{if(rev&&!document.hidden&&!demo)refresh()})
+function resume(){if(rev&&!document.hidden){tick();if(!demo)refresh()}}
+document.addEventListener('visibilitychange',resume)
+window.addEventListener('pageshow',resume)
+window.addEventListener('focus',()=>tick())
 </script></html>
